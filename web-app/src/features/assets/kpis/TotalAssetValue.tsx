@@ -19,8 +19,8 @@ export default function TotalAssetValue() {
   )
 
   const assetAmount = useMemo(() => assets.map(({ value }) => value).reduce((a, b) => a + b, 0), [assets, mainCurrency])
-  const rate = (assetAmount / investmentAmount - 1) * 100
   const absolute = assetAmount - investmentAmount
+  const rate = (absolute / assetAmount) * 100
   const changeType = rate > 0 ? "positive" : "negative"
 
   return (
