@@ -205,33 +205,35 @@ func (r *AssetsRepository) FindAll(userEmail string) (domain.Assets, error) {
 		unitsWithoutReinvest := ownedUnits - air.ReinvestUnits
 
 		var yieldOnCost float32
-		if averageStockPrice > 0 {
-			yieldOnCost = tickersInfo[air.Ticker].YearlyDividendValue / averageStockPrice
+		if avgPriceOutOfPocket > 0 {
+			yieldOnCost = tickersInfo[air.Ticker].YearlyDividendValue / avgPriceOutOfPocket
 		}
 
-		var yieldOnCostWOR float32
-		if averageStockPriceWithoutReinvest > 0 {
-			yieldOnCostWOR = tickersInfo[air.Ticker].YearlyDividendValue / averageStockPriceWithoutReinvest
+		var yieldOnCostWithReinvest float32
+		if avgPriceWithReinvest > 0 {
+			yieldOnCostWithReinvest = tickersInfo[air.Ticker].YearlyDividendValue / avgPriceWithReinvest
+		}
+
+		var yieldWithRespectValue float32
+		if tickersInfo[air.Ticker].Price > 0 {
+			yieldWithRespectValue = tickersInfo[air.Ticker].YearlyDividendValue / tickersInfo[air.Ticker].Price
 		}
 
 		return domain.Asset{
-			Ticker:             tickersInfo[air.Ticker],
-			Name:               tickersInfo[air.Ticker].Name,
-			BuyValue:           buyValue,
-			ReinvestedBuyValue: buyReinvestedValue,
-			Value:              ownedUnits * tickersInfo[air.Ticker].Price,
-			// <Not used>
-			ValueWithoutReinvest: unitsWithoutReinvest * tickersInfo[air.Ticker].Price,
-			UnitsWithoutReinvest: unitsWithoutReinvest,
-			// </Not used>
-
+			Ticker:                             tickersInfo[air.Ticker],
+			Name:                               tickersInfo[air.Ticker].Name,
+			BuyValue:                           buyValueOutOfPocket,
+			ReinvestedBuyValue:                 buyReinvestedValue,
+			Value:                              ownedUnits * tickersInfo[air.Ticker].Price,
+			ValueWithoutReinvest:               unitsWithoutReinvest * tickersInfo[air.Ticker].Price,
+			UnitsWithoutReinvest:               unitsWithoutReinvest,
 			Units:                              ownedUnits,
-			AverageStockPrice:                  averageStockPrice,
-			AverageStockPriceWithoutReinvest:   averageStockPriceWithoutReinvest,
+			AverageStockPrice:                  avgPriceOutOfPocket,
+			AverageStockPriceWithoutReinvest:   avgPriceWithReinvest,
 			LastBuyDate:                        domain.Date(air.LastBuyDate),
 			YieldWithRespectBuy:                yieldOnCost,
-			YieldWithRespectBuyWithoutReinvest: yieldOnCostWOR,
-			YieldWithRespectValue:              tickersInfo[air.Ticker].YearlyDividendValue / tickersInfo[air.Ticker].Price,
+			YieldWithRespectBuyWithoutReinvest: yieldOnCostWithReinvest,
+			YieldWithRespectValue:              yieldWithRespectValue,
 			Currency:                           *user.PreferredCurrency,
 			Country:                            tickersInfo[air.Ticker].Country,
 			Sector:                             tickersInfo[air.Ticker].Sector,
