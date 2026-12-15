@@ -158,7 +158,7 @@ func (r *AssetsRepository) FindAll(userEmail string) (domain.Assets, error) {
 	FROM _BUYS
 	FULL OUTER JOIN _REINVESTMENTS ON _BUYS.TICKER = _REINVESTMENTS.TICKER
 	LEFT JOIN _BUYS_LAST_DATE ON COALESCE(_BUYS.TICKER, _REINVESTMENTS.TICKER) = _BUYS_LAST_DATE.TICKER
-	LEFT JOIN _SELLS ON _BUYS.TICKER = _SELLS.TICKER
+	LEFT JOIN _SELLS ON COALESCE(_BUYS.TICKER, _REINVESTMENTS.TICKER) = _SELLS.TICKER
 	`, *user.PreferredCurrency, userEmail, userEmail, userEmail).Scan(&results).Error
 	if err != nil {
 		return nil, err
@@ -192,11 +192,15 @@ func (r *AssetsRepository) FindAll(userEmail string) (domain.Assets, error) {
 
 	assets := arrayutils.Map(airs, func(air assetsIterimResult) domain.Asset {
 		ownedUnits := air.Units - air.SoldUnits
-		averageStockPrice, _ := r.computeTickerAveragePurchasePrice(air, user, true)
-		averageStockPriceWithoutReinvest, _ := r.computeTickerAveragePurchasePrice(air, user, false)
-		buyValue := averageStockPriceWithoutReinvest * ownedUnits
-		buyValueWithoutReinvest := averageStockPrice * ownedUnits
-		buyReinvestedValue := buyValueWithoutReinvest - buyValue
+
+		// reinvestmentsAsFree = true  -> out-of-pocket cost per share (reinvestments cost 0)
+		// reinvestmentsAsFree = false -> total cost per share (includes reinvestment cost)
+		avgPriceOutOfPocket, _ := r.computeTickerAveragePurchasePrice(air, user, true)
+		avgPriceWithReinvest, _ := r.computeTickerAveragePurchasePrice(air, user, false)
+
+		buyValueOutOfPocket := avgPriceOutOfPocket * ownedUnits
+		buyValueWithReinvest := avgPriceWithReinvest * ownedUnits
+		buyReinvestedValue := buyValueWithReinvest - buyValueOutOfPocket
 
 		unitsWithoutReinvest := ownedUnits - air.ReinvestUnits
 
@@ -300,7 +304,10 @@ func (r *AssetsRepository) FindHistoric(userEmail string, startDate, endDate dom
 
 	_PORTFOLIO_HISTORICS_SINGLE_CURRENCY AS (
 		SELECT
-			PORTFOLIO_HISTORICS.*,
+			PORTFOLIO_HISTORICS.CREATED_AT,
+			PORTFOLIO_HISTORICS.VALUE * _RATES.RATE AS VALUE,
+			PORTFOLIO_HISTORICS.BUY_VALUE * _RATES.RATE AS BUY_VALUE,
+			PORTFOLIO_HISTORICS.VALUE_WITHOUT_REINVEST * _RATES.RATE AS VALUE_WITHOUT_REINVEST,
 			USERS.PREFERRED_CURRENCY AS CURRENCY
 		FROM PORTFOLIO_HISTORICS
 		INNER JOIN USERS ON PORTFOLIO_HISTORICS.USER_EMAIL = USERS.EMAIL
