@@ -182,9 +182,9 @@ func dbTickerToDomain(dbTicker Ticker) (domain.Ticker, error) {
 		dividendPaymentDate = &dpd
 	}
 
-	earningDates := []domain.DateWithTime{}
+	earningDates := []domain.Date{}
 	for _, ed := range dbTicker.EarningDates {
-		earningDates = append(earningDates, domain.DateWithTime(ed))
+		earningDates = append(earningDates, domain.Date(ed))
 	}
 
 	return domain.Ticker{
