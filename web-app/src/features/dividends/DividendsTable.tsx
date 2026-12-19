@@ -134,7 +134,7 @@ export default function DividendTable() {
   return (
     <>
       {dividends.length > 0 ? (
-        <form onSubmit={handleSearch} className="mb-4 flex flex-row justify-between gap-2">
+        <form onSubmit={handleSearch} className="mb-4 flex flex-col gap-2 sm:flex-row sm:justify-between">
           <TextInput placeholder="Search company or name" name="search" />
           <DatePicker
             className="hidden md:block"
