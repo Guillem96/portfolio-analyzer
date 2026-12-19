@@ -93,7 +93,7 @@ export default function BuyTable() {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <form onSubmit={handleSearch} className="flex flex-row justify-between gap-2">
+        <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row sm:justify-between">
           <TextInput placeholder="Search ticker or name" name="search" />
           <DatePicker
             className="hidden md:block"
@@ -112,7 +112,7 @@ export default function BuyTable() {
             Reset
           </Button>
         </form>
-        <div className="mb-4 min-h-[30em] lg:max-h-[30em] lg:overflow-y-scroll">
+        <div className="mb-4 min-h-[30em] overflow-x-auto lg:max-h-[30em] lg:overflow-y-scroll">
           <Table>
             <TableHead>
               <TableRow>
