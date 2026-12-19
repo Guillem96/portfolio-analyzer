@@ -90,7 +90,7 @@ export default function SellTable() {
       ) : null}
 
       <div className="flex flex-col gap-4">
-        <form onSubmit={handleSearch} className="flex flex-row justify-between gap-2">
+        <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row sm:justify-between">
           <TextInput placeholder="Search ticker or name" name="search" />
           <Select
             id="sell-filter-year"
@@ -99,7 +99,7 @@ export default function SellTable() {
               setSelectedYear(year)
               setCurrentPage(-1)
             }}
-            className="max-w-40"
+            className="w-full sm:max-w-40"
           >
             <SelectItem value="all">All years</SelectItem>
             {availableYears.map((year) => (
@@ -114,7 +114,7 @@ export default function SellTable() {
           </Button>
         </form>
         {sellsToRender.length > 0 ? (
-          <div className="mb-4 min-h-[30em] lg:max-h-[30em] lg:overflow-y-scroll">
+          <div className="mb-4 min-h-[30em] overflow-x-auto lg:max-h-[30em] lg:overflow-y-scroll">
             <Table>
               <TableHead>
                 <TableRow>
