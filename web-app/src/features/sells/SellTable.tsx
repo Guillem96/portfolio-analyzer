@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useState } from "react"
 import { useBoundStore } from "../../store"
-import { Button, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextInput } from "@tremor/react"
+import {
+  Button,
+  Select,
+  SelectItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TextInput,
+} from "@tremor/react"
 import { RiDeleteBin2Line } from "@remixicon/react"
 import PaginationNav from "@components/PaginationNav"
 import { currencyFormatter, getWebsiteLogo } from "@/services/utils"
-import { SellWithId } from "@/types"
 import { Skeleton } from "@/components/ui/Skeleton"
 
 const MAX_ITEMS_PER_PAGE = 10
@@ -20,7 +30,24 @@ export default function SellTable() {
 
   const [currentPage, setCurrentPage] = useState(-1)
   const [nPages, setNPages] = useState(Math.ceil(sells.length / MAX_ITEMS_PER_PAGE))
-  const [filteredSells, setFilteredSells] = useState<SellWithId[]>([])
+  const [search, setSearch] = useState("")
+  const [selectedYear, setSelectedYear] = useState("all")
+
+  const availableYears = useMemo(
+    () => [...new Set(sells.map((sell) => new Date(sell.date).getFullYear()))].sort((a, b) => b - a),
+    [sells],
+  )
+
+  const filteredSells = useMemo(() => {
+    return sells.filter((sell) => {
+      const matchesSearch =
+        search === "" ||
+        sell.ticker.toLowerCase().includes(search.toLowerCase()) ||
+        sell.tickerData?.name.toLowerCase().includes(search.toLowerCase())
+      const matchesYear = selectedYear === "all" || new Date(sell.date).getFullYear() === Number(selectedYear)
+      return matchesSearch && matchesYear
+    })
+  }, [sells, search, selectedYear])
 
   useEffect(() => {
     const nPages = Math.max(1, Math.ceil(filteredSells.length / MAX_ITEMS_PER_PAGE))
@@ -30,10 +57,6 @@ export default function SellTable() {
     }
   }, [filteredSells])
 
-  useEffect(() => {
-    setFilteredSells(sells)
-  }, [sells])
-
   const handleDeleteSell = (sellId: string) => () => {
     deleteSell(sellId).then(() => fetchAssets())
   }
@@ -41,16 +64,14 @@ export default function SellTable() {
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const formData = new FormData(event.target as HTMLFormElement)
-    const search = formData.get("search")
-    let filteredSells = [...sells]
-    if (search !== "") {
-      filteredSells = filteredSells.filter(
-        (sell) =>
-          sell.ticker.toLowerCase().includes((search as string).toLowerCase()) ||
-          sell.tickerData?.name.toLowerCase().includes((search as string).toLowerCase()),
-      )
-    }
-    setFilteredSells(filteredSells)
+    setSearch((formData.get("search") as string) ?? "")
+    setCurrentPage(-1)
+  }
+
+  const handleReset = () => {
+    setSearch("")
+    setSelectedYear("all")
+    setCurrentPage(-1)
   }
 
   const sellsToRender = useMemo(() => {
@@ -71,8 +92,24 @@ export default function SellTable() {
       <div className="flex flex-col gap-4">
         <form onSubmit={handleSearch} className="flex flex-row justify-between gap-2">
           <TextInput placeholder="Search ticker or name" name="search" />
+          <Select
+            id="sell-filter-year"
+            value={selectedYear}
+            onValueChange={(year) => {
+              setSelectedYear(year)
+              setCurrentPage(-1)
+            }}
+            className="max-w-40"
+          >
+            <SelectItem value="all">All years</SelectItem>
+            {availableYears.map((year) => (
+              <SelectItem key={year} value={String(year)}>
+                {year}
+              </SelectItem>
+            ))}
+          </Select>
           <Button type="submit">Search</Button>
-          <Button type="button" onClick={() => setFilteredSells(sells)}>
+          <Button type="button" onClick={handleReset}>
             Reset
           </Button>
         </form>
