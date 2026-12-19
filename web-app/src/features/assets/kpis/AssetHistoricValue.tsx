@@ -30,6 +30,7 @@ export default function AssetHistoricValue() {
     ])
 
   const [showAbsolute, setShowAbsolute] = useState(false)
+  const [chartMode, setChartMode] = useState<"rate" | "amount">("rate")
   const [shownAssetHistoric, setShownAssetHistoric] = useState<PortfolioHistoricEntry[]>([])
   const [selectedPeriod, setSelectedPeriod] = useState<"1W" | "1M" | "1Y" | "YTD" | "MAX">("MAX")
   const [rateRelativeToFirstEntry, setRateRelativeToFirstEntry] = useState<number>(0)
@@ -118,6 +119,7 @@ export default function AssetHistoricValue() {
       return {
         date: format(entry.date, "yyyy-MM-dd"),
         Value: entry.value,
+        Invested: entry.buyValue,
         Rate: entry.rate,
       }
     })
@@ -167,6 +169,25 @@ export default function AssetHistoricValue() {
             </li>
           ))}
         </ul>
+        <ul className="m-auto flex w-full max-w-md flex-row items-center justify-center gap-x-2">
+          {(
+            [
+              { mode: "rate", label: "Rate %" },
+              { mode: "amount", label: "Amount" },
+            ] as const
+          ).map(({ mode, label }) => (
+            <li key={mode}>
+              <Button
+                variant="light"
+                size="xs"
+                onClick={() => setChartMode(mode)}
+                className={`rounded-lg p-1 px-4 ${chartMode === mode ? "font-extrabold" : "font-light"}`}
+              >
+                {label}
+              </Button>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {assetsHistoric.length === 0 ? (
@@ -177,12 +198,16 @@ export default function AssetHistoricValue() {
         <div className="mt-2 flex items-baseline space-x-2.5">
           <AreaChart
             className="h-80"
-            colors={[changeType === "positive" ? "emerald" : "red", "amber"]}
+            colors={
+              chartMode === "rate" ? [changeType === "positive" ? "emerald" : "red", "amber"] : ["blue", "gray"]
+            }
             data={chartData}
             index="date"
-            categories={["Rate"]}
+            categories={chartMode === "rate" ? ["Rate"] : ["Value", "Invested"]}
             valueFormatter={(number: number) =>
-              `${number.toFixed(2)}% (${currencyFormatter((number / 100) * investmentAmount + investmentAmount, mainCurrency, privateMode)})`
+              chartMode === "rate"
+                ? `${number.toFixed(2)}% (${currencyFormatter((number / 100) * investmentAmount + investmentAmount, mainCurrency, privateMode)})`
+                : currencyFormatter(number, mainCurrency, privateMode)
             }
           />
         </div>
