@@ -41,13 +41,6 @@ Dividend events calendar:
 
 <img src="screenshots/events-calendar.png" width="320" alt="Dividend events calendar" />
 
-Investments and assets management:
-
-![Investments and assets](screenshots/screen1.png)
-
-Allocation by risk and by tag:
-
-![Allocation by risk and tag](screenshots/screen3.png)
 
 ## 🧑‍💻 For developers
 
