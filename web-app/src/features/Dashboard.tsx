@@ -19,6 +19,7 @@ import BuysCard from "@/features/buys"
 import EventCalendar from "@/components/EventCalendar"
 import AssetHistoricValue from "./assets/kpis/AssetHistoricValue"
 import TopMovers from "./assets/kpis/TopMovers"
+import AssetTreemap from "./assets/kpis/AssetTreemap"
 import SellsCard from "./sells"
 import YearlyDividendsPerTicker from "./dividends/kpis/YearlyDividendsPerTicker"
 
@@ -63,9 +64,14 @@ const AssetsTab = () => (
         </div>
       </div>
     </div>
-    <div className="mb-2 grid grid-cols-1 gap-2 pt-2 lg:grid-cols-3">
+    <div className="mb-2 grid grid-cols-1 gap-2 pt-2 lg:grid-cols-2">
       <CountryDonut />
       <SectorDonut />
+    </div>
+    <div className="mb-2 grid grid-cols-1 gap-2 lg:grid-cols-3">
+      <div className="lg:col-span-2">
+        <AssetTreemap />
+      </div>
       <TopMovers />
     </div>
   </>
