@@ -11,6 +11,7 @@ type Tile = {
   website: string | null
   value: number
   changeRate: number
+  size: number
   x: number
   y: number
   width: number
@@ -23,13 +24,13 @@ function layoutTiles(
   width: number,
   height: number,
 ): Tile[] {
-  const total = items.reduce((sum, item) => sum + item.value, 0)
+  const total = items.reduce((sum, item) => sum + item.size, 0)
   if (total <= 0 || width <= 0 || height <= 0) return []
 
   const scaled = items
-    .filter((item) => item.value > 0)
-    .sort((a, b) => b.value - a.value)
-    .map((item) => ({ ...item, area: (item.value / total) * width * height }))
+    .filter((item) => item.size > 0)
+    .sort((a, b) => b.size - a.size)
+    .map((item) => ({ ...item, area: (item.size / total) * width * height }))
 
   const tiles: Tile[] = []
   let x = 0
@@ -125,6 +126,10 @@ export default function AssetTreemap() {
           website: asset.ticker.website,
           value: asset.value,
           changeRate: asset.ticker.changeRate,
+          // Tile area follows the size of today's move, not the position
+          // weight. The floor keeps flat assets visible as small tiles
+          // instead of collapsing them to nothing.
+          size: Math.max(Math.abs(asset.ticker.changeRate), 0.1),
         })),
     [assets],
   )
@@ -193,7 +198,7 @@ export default function AssetTreemap() {
         })}
       </div>
       <p className="mt-2 text-tremor-label text-tremor-content dark:text-dark-tremor-content">
-        Tile size by position value · colour by daily change
+        Tile size by daily change · colour by direction
       </p>
     </Card>
   )
