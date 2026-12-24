@@ -17,9 +17,8 @@ interface ChartTooltipProps {
 // Tremor uses valueFormatter for both the axis and the tooltip, so the bar
 // charts pass the compact formatter for readable axis labels and use this
 // tooltip to keep showing exact amounts on hover/tap.
-export const makeCurrencyTooltip =
-  (currency: CurrencyType, privateMode: boolean) =>
-  ({ active, payload, label }: ChartTooltipProps) => {
+export const makeCurrencyTooltip = (currency: CurrencyType, privateMode: boolean) => {
+  const CurrencyTooltip = ({ active, payload, label }: ChartTooltipProps) => {
     if (!active || !payload?.length) return null
 
     return (
@@ -44,3 +43,6 @@ export const makeCurrencyTooltip =
       </div>
     )
   }
+  CurrencyTooltip.displayName = "CurrencyTooltip"
+  return CurrencyTooltip
+}
