@@ -1,7 +1,8 @@
 import { BarChart, Card, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@tremor/react"
 import { useBoundStore } from "@/store"
 import { useMemo } from "react"
-import { currencyFormatter } from "@/services/utils"
+import { compactCurrencyFormatter } from "@/services/utils"
+import { makeCurrencyTooltip } from "@/components/ChartTooltip"
 import { Skeleton } from "@/components/ui/Skeleton"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -79,8 +80,9 @@ const BarChartBuys = ({ currency }: BarChartProps) => {
       index="date"
       categories={[`${year - 1} invested`, `${year} invested`, `${year - 1} reinvested`, `${year} reinvested`]}
       colors={["gray", "blue", "teal", "green"]}
-      yAxisWidth={30}
-      valueFormatter={(val) => currencyFormatter(val, currency, privateMode)}
+      yAxisWidth={48}
+      valueFormatter={(val) => compactCurrencyFormatter(val, currency, privateMode)}
+      customTooltip={makeCurrencyTooltip(currency, privateMode)}
     />
   )
 }

@@ -13,7 +13,8 @@ import {
 } from "@tremor/react"
 import { useBoundStore } from "@/store"
 import { RiTimeLine } from "@remixicon/react"
-import { currencyFormatter } from "@/services/utils"
+import { compactCurrencyFormatter, currencyFormatter } from "@/services/utils"
+import { makeCurrencyTooltip } from "@/components/ChartTooltip"
 import { useDividedsStats } from "@/hooks/dividends"
 import { format, parse, subYears } from "date-fns"
 import { MONTHS_NAMES, PASTEL_VIVID_COLORS } from "@/constants"
@@ -56,8 +57,9 @@ const BarChartDividendsPerYear = () => {
       className="mt-6"
       data={dividendsPerYear}
       index="date"
-      yAxisWidth={30}
-      valueFormatter={(val) => currencyFormatter(val, mainCurrency, privateMode)}
+      yAxisWidth={48}
+      valueFormatter={(val) => compactCurrencyFormatter(val, mainCurrency, privateMode)}
+      customTooltip={makeCurrencyTooltip(mainCurrency, privateMode)}
     />
   )
 }
@@ -93,8 +95,9 @@ const BarChartDividendsPerMonth = () => {
       index="date"
       categories={Object.keys(dividendsPerMonth[0]).filter((key) => key !== "date")}
       // colors={["gray", "emerald"]}
-      yAxisWidth={30}
-      valueFormatter={(val) => currencyFormatter(val, mainCurrency, privateMode)}
+      yAxisWidth={48}
+      valueFormatter={(val) => compactCurrencyFormatter(val, mainCurrency, privateMode)}
+      customTooltip={makeCurrencyTooltip(mainCurrency, privateMode)}
     />
   )
 }
