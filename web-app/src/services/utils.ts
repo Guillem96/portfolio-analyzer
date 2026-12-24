@@ -52,6 +52,27 @@ export const currencyFormatter = (number: number, currency: CurrencyType, privat
   return Intl.NumberFormat("eu", numberOptions).format(number).toString() + "€"
 }
 
+// Short form for chart axes, where full amounts ("2.500,00€") get clipped:
+// 500€, 1,5k€, 25k€, 1,2M€. Tooltips keep using currencyFormatter.
+export const compactCurrencyFormatter = (number: number, currency: CurrencyType, privateMode: boolean): string => {
+  if (privateMode) return currencyFormatter(number, currency, privateMode)
+
+  const decimalSeparator = currency === "$" ? "." : ","
+  const shorten = (value: number, suffix: string) =>
+    value
+      .toFixed(1)
+      .replace(/\.0$/, "")
+      .replace(".", decimalSeparator) + suffix
+
+  const abs = Math.abs(number)
+  let compact: string
+  if (abs >= 1_000_000) compact = shorten(number / 1_000_000, "M")
+  else if (abs >= 1_000) compact = shorten(number / 1_000, "k")
+  else compact = Math.round(number).toString()
+
+  return currency === "$" ? "$" + compact : compact + currency
+}
+
 export const getWebsiteLogo = (website: string | null) => {
   if (website == null) return "https://img.logo.dev/img.logo.dev/?token=pk_IwxdehLNSrC8oUQwnLTYjw"
 
